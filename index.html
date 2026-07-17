@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İyi Ki Doğdun Ezgimmmm </title>
+    <!-- Şık Geometrik Font (Outfit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Konfeti Efekt Kütüphanesi -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* Renk paleti kodları */
+        :root {
+            --raspberry: #F2619C;
+            --lilac: #E7BEF8;
+            --blueberry: #93ABD9;
+            --lemon: #EDE986;
+            --text-dark: #2A1F3D;
+            --cloud: #FDFBFC;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--cloud);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            transition: background-color 0.6s ease;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Arka plandaki SVG kalpler - Kesinlikle bozulmaz */
+        .bg-heart {
+            position: fixed;
+            z-index: -1;
+            opacity: 0.5;
+            animation: floatHeart 8s infinite ease-in-out alternate;
+        }
+        .heart1 { fill: var(--raspberry); top: 10%; left: 8%; width: 60px; animation-delay: 0s; }
+        .heart2 { fill: var(--lemon); bottom: 10%; right: 12%; width: 75px; animation-delay: 2s; }
+        .heart3 { fill: var(--blueberry); top: 70%; left: 3%; width: 50px; animation-delay: 4s; }
+        .heart4 { fill: var(--lilac); top: 5%; right: 15%; width: 70px; animation-delay: 1s; }
+        .heart5 { fill: var(--raspberry); bottom: 35%; right: 5%; width: 45px; animation-delay: 3s; }
+
+        @keyframes floatHeart {
+            0% { transform: translateY(0) rotate(0deg) scale(1); }
+            100% { transform: translateY(25px) rotate(15deg) scale(1.05); }
+        }
+
+        /* Tıklayınca fırlayan küçük kalpler */
+        .burst-heart {
+            position: absolute;
+            font-size: 24px;
+            pointer-events: none;
+            z-index: 100;
+            animation: burstOut 0.8s ease-out forwards;
+        }
+
+        @keyframes burstOut {
+            0% { transform: translate(0, 0) scale(0); opacity: 1; }
+            100% { transform: translate(var(--mx), var(--my)) scale(1.2); opacity: 0; }
+        }
+
+        /* Uçan Balonlar */
+        .balloon {
+            position: fixed;
+            width: 50px;
+            height: 65px;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            z-index: 10;
+            bottom: -100px;
+            animation: flyUp 5s linear forwards;
+        }
+        .balloon::after {
+            content: "";
+            position: absolute;
+            bottom: -6px;
+            left: 22px;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-bottom: 6px solid rgba(0,0,0,0.1);
+        }
+        .balloon-string {
+            position: absolute;
+            bottom: -35px;
+            left: 24px;
+            width: 1.5px;
+            height: 30px;
+            background-color: rgba(0,0,0,0.15);
+        }
+
+        @keyframes flyUp {
+            0% { bottom: -100px; transform: translateX(0); opacity: 1; }
+            50% { transform: translateX(20px); }
+            100% { bottom: 105vh; transform: translateX(-20px); opacity: 0; }
+        }
+
+        /* Ana Konteyner */
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 24px;
+            padding: 45px 35px;
+            box-shadow: 0 20px 40px rgba(42, 31, 61, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            text-align: center;
+            backdrop-filter: blur(8px);
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            letter-spacing: -1px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--raspberry);
+            margin-bottom: 25px;
+            letter-spacing: -0.5px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            line-height: 1.65;
+            font-weight: 400;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--raspberry);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 1.25rem;
+            padding: 14px 45px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(242, 97, 156, 0.3);
+            transition: all 0.25s ease;
+            margin-top: 25px;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background-color: var(--blueberry);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(147, 171, 217, 0.3);
+        }
+
+        /* Not Kutucukları */
+        .boxes-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .note-box {
+            background-color: var(--lemon);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 65px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.5);
+            position: relative;
+        }
+        .note-box:nth-child(2) { background-color: var(--lilac); }
+        .note-box:nth-child(3) { background-color: var(--blueberry); }
+
+        .note-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+        }
+
+        .note-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .note-content {
+            display: none;
+            font-size: 1.15rem;
+            font-weight: 400;
+            line-height: 1.6;
+            animation: fadeIn 0.4s ease;
+            color: var(--text-dark);
+        }
+
+        .note-box.open .note-title { display: none; }
+        .note-box.open .note-content { display: block; }
+
+        .big-celebration {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1.4;
+            margin: 30px 0;
+            letter-spacing: -1px;
+        }
+
+        .final-note {
+            background-color: var(--cloud);
+            padding: 30px;
+            border-radius: 18px;
+            text-align: left;
+            margin-bottom: 35px;
+        }
+        .final-note p {
+            color: var(--text-dark);
+            font-weight: 400;
+            white-space: pre-line;
+        }
+
+        /* Müzik Bölümü */
+        .music-section {
+            background-color: rgba(231, 190, 248, 0.2);
+            border-radius: 16px;
+            padding: 22px;
+        }
+        .music-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 14px;
+            font-size: 1.15rem;
+        }
+        .music-link {
+            display: inline-block;
+            color: white;
+            background-color: var(--raspberry);
+            font-weight: 600;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            transition: all 0.25s;
+        }
+        .music-link:hover {
+            background-color: var(--blueberry);
+            transform: translateY(-2px);
+        }
+
+        @media(max-width: 480px) {
+            h1 { font-size: 2.4rem; }
+            .big-celebration { font-size: 1.9rem; }
+            .container { padding: 35px 20px; }
+            .btn { font-size: 1.15rem; padding: 12px 35px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Arka plan SVG kusursuz kalpler -->
+    <svg class="bg-heart heart1" viewBox="0 0 32 32"><path d="M16 28.5S2 16.5 2 9.5A6.5 6.5 0 0 1 15 6a6.5 6.5 0 0 1 13 3.5c0 7-14 19-14 19z"/></svg>
+    <svg class="bg-heart heart2" viewBox="0 0 32 32"><path d="M16 28.5S2 16.5 2 9.5A6.5 6.5 0 0 1 15 6a6.5 6.5 0 0 1 13 3.5c0 7-14 19-14 19z"/></svg>
+    <svg class="bg-heart heart3" viewBox="0 0 32 32"><path d="M16 28.5S2 16.5 2 9.5A6.5 6.5 0 0 1 15 6a6.5 6.5 0 0 1 13 3.5c0 7-14 19-14 19z"/></svg>
+    <svg class="bg-heart heart4" viewBox="0 0 32 32"><path d="M16 28.5S2 16.5 2 9.5A6.5 6.5 0 0 1 15 6a6.5 6.5 0 0 1 13 3.5c0 7-14 19-14 19z"/></svg>
+    <svg class="bg-heart heart5" viewBox="0 0 32 32"><path d="M16 28.5S2 16.5 2 9.5A6.5 6.5 0 0 1 15 6a6.5 6.5 0 0 1 13 3.5c0 7-14 19-14 19z"/></svg>
+
+    <div class="container">
+        
+        <!-- EKRAN 1 -->
+        <div id="screen1" class="screen active">
+            <h1>Hoş Geldin Ezgim</h1>
+            <button class="btn" onclick="goToScreen(2)">Tıkla</button>
+        </div>
+
+        <!-- EKRAN 2 -->
+        <div id="screen2" class="screen">
+            <h2>Tıkla notlarını gör</h2>
+            <div class="boxes-wrapper">
+                <div class="note-box" onclick="toggleBox(this, event)">
+                    <div class="note-title">1. Notu Aç ✨</div>
+                    <div class="note-content">Sen arkadaştan ziyade artık benim ailem, her şeyim oldun. Seni çok seviyorum bacım</div>
+                </div>
+                <div class="note-box" onclick="toggleBox(this, event)">
+                    <div class="note-title">2. Notu Aç ✨</div>
+                    <div class="note-content">Hem iyi hem kötü zamanlarımda yanımda olup dertlerimi dinlediğin için bana destek olduğun için çok teşekkür ederim. Her zaman her daim yanındayım.</div>
+                </div>
+                <div class="note-box" onclick="toggleBox(this, event)">
+                    <div class="note-title">3. Notu Aç ✨</div>
+                    <div class="note-content">Çok güzel şeyler başaracağına da eminim heer şey çoook güzel oliceeekk</div>
+                </div>
+            </div>
+            <button class="btn" onclick="goToScreen(3)">Tıkla</button>
+        </div>
+
+        <!-- EKRAN 3 -->
+        <div id="screen3" class="screen">
+            <div class="big-celebration">İYİ Kİ VARSIN<br>İYİ Kİ HAYATIMDASIN</div>
+            <button class="btn" onclick="goToScreen(4)">Tıkla</button>
+        </div>
+
+        <!-- EKRAN 4 -->
+        <div id="screen4" class="screen">
+            <div class="final-note">
+                <p>Doğum günün kutlu olsun balımmmm 🥳Liseye dair başıma gelen eeen iyi şey sensin seni çok ama çoooook seviyorum🫶🏻🫶🏻 her zaman hem iyi gününde hem kötü gününde hep yanındayım
+
+Bana bir sürü güzel anı bıraktığın için ayrı ayrı teşekkür ederim umarım bundan yıllar sonra da deliliklerimize güler eğleniriz
+
+Yerin bende hep apayrı seni çok çok çok çok çook seviyorum iyi ki doğmuşsun iyi ki varsınnn🤍</p>
+            </div>
+            
+            <div class="music-section">
+                <div class="music-title">bunu da dinle geldiğimde de dinlicez</div>
+                <a href="https://youtu.be/tX2rTv2rXwY?si=E-rDT7vYD7CO1UtD" target="_blank" class="music-link">
+                    🎵 Şarkıyı Dinlemek İçin Tıkla
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function goToScreen(screenNum) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            
+            const targetScreen = document.getElementById('screen' + screenNum);
+            targetScreen.classList.add('active');
+
+            const body = document.body;
+            if (screenNum === 1) body.style.backgroundColor = 'var(--cloud)';
+            if (screenNum === 2) body.style.backgroundColor = 'var(--lemon)';
+            if (screenNum === 3) {
+                body.style.backgroundColor = 'var(--lilac)';
+                triggerMassiveConfetti();
+                triggerBalloons();
+            }
+            if (screenNum === 4) body.style.backgroundColor = 'var(--blueberry)';
+        }
+
+        // Kutulara tıklanınca açılma ve kalp fırlatma fonksiyonu
+        function toggleBox(element, event) {
+            // Sadece ilk açılışta kalpler fırlasın
+            if (!element.classList.contains('open')) {
+                createHeartBurst(event);
+            }
+            element.classList.toggle('open');
+        }
+
+        // Tıklanan koordinattan etrafa kalpler saçma efekti
+        function createHeartBurst(e) {
+            const heartIcons = ['💖', '💗', '💓', '💝', '💕'];
+            const numberOfHearts = 12;
+
+            for (let i = 0; i < numberOfHearts; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'burst-heart';
+                heart.innerText = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+                
+                // Sayfa üzerindeki tam tıklama konumu
+                heart.style.left = e.pageX + 'px';
+                heart.style.top = e.pageY + 'px';
+                
+                // Rastgele fırlama mesafesi ve yönü (X ve Y ekseninde)
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 80 + 40; // Fırlama mesafesi
+                const mx = Math.cos(angle) * velocity + 'px';
+                const my = Math.sin(angle) * velocity + 'px';
+                
+                heart.style.setProperty('--mx', mx);
+                heart.style.setProperty('--my', my);
+                
+                document.body.appendChild(heart);
+                
+                // Animasyon bitince elementi temizle
+                setTimeout(() => {
+                    heart.remove();
+                }, 800);
+            }
+        }
+
+        // Balon uçurma fonksiyonu
+        function triggerBalloons() {
+            const colors = ['#F2619C', '#E7BEF8', '#93ABD9', '#EDE986'];
+            for(let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'balloon';
+                    
+                    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                    balloon.style.backgroundColor = randomColor;
+                    
+                    balloon.style.left = Math.random() * 90 + 'vw';
+                    balloon.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                    
+                    const string = document.createElement('div');
+                    string.className = 'balloon-string';
+                    balloon.appendChild(string);
+                    
+                    document.body.appendChild(balloon);
+                    
+                    setTimeout(() => balloon.remove(), 7000);
+                }, i * 300);
+            }
+        }
+
+        // Konfeti fonksiyonu
+        function triggerMassiveConfetti() {
+            const duration = 4 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 6,
+                    angle: 60,
+                    spread: 60,
+                    origin: { x: 0, y: 0.85 },
+                    colors: ['#F2619C', '#E7BEF8', '#93ABD9', '#EDE986']
+                });
+                confetti({
+                    particleCount: 6,
+                    angle: 120,
+                    spread: 60,
+                    origin: { x: 1, y: 0.85 },
+                    colors: ['#F2619C', '#E7BEF8', '#93ABD9', '#EDE986']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+            
+            confetti({
+                particleCount: 140,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#F2619C', '#E7BEF8', '#93ABD9', '#EDE986']
+            });
+        }
+    </script>
+</body>
+</html>
